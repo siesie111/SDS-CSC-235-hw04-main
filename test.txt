@@ -1,0 +1,43 @@
+1. Write down two specific analysis tasks you could ask s
+omeone to do with your system. 
+
+- task 1: using the network, identify which character has the most connection overall.
+Then click that character and list three other characters they are conected to.
+
+- task 2: use the weight filter slider to increase the minimum connections to 64. 
+How many characters remain visible? Can you identify any small clusters or
+pairs of characters that are only connected to each other and not to the main group?
+
+
+2. Ask a classmate or friend to perform the tasks, one by one. 
+As they do, take notes. What do they find intuative about your system? 
+What confuses them? Do any unexpected bugs arise? 
+
+- task 1:
+    - intuitive: the tester directly look at the side bar charts to find the most connected character. 
+    - intuitive: clicking the bar to highlight the node in the network, and find its connections.
+    - confusion: the tester was not sure at first if clicking the bar will do anything.
+    - bug: adding extra text in the foot bar to remind the user that the bar chart can click as well.
+
+- task 2: 
+    - intuitive: find and use the filter slider.
+    - intuitive: the updated bar charts help them to understand what the slider was doing.
+    - confusion: the tester had difficulty identifying small clusters because the nodes are 
+    spread out after filtering, and some of the clusters are cut of, so the tester needed to 
+    pan and zoom the network. 
+    - bug: there were no counts for nodes and edges after the sliding, adding it add the foot bar can help.
+
+
+3. Pick one reasonable adjustment to make to your system based on your testing. Implement that adjustment. 
+
+I updated both suggestions from task 1 and 2 to my code. 
+
+For task 1, in the initial message display on the screen when the user first open the html, I changed from 
+"Click a character to explore their connections" to "Click a character or bar to explore their connections", 
+in order to remind the user that the bar from the bar charts can also be clicked. 
+
+For task 2, I added message in the foot bar to display the counts for nodes, edges and filter value, such as 
+"Showing 61 characters and 99 connections (min. strength: 52)". However, because my default minimum connections is set to 1, 
+and the website needs to display the inital message in the foot bar, if the user want to know the count for nodes and edges for 
+the initial network, they will have to first slide the slider to some greater value, then slide back to 1 to see 
+the counts message in the foot bar. 

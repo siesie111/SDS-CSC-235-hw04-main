@@ -1,0 +1,61 @@
+I want to build a network analysis using the data of the character's connection
+in the book / tv show Game of Thrones.
+
+I am using the asioaf dataset. The data set contains two csv files:
+1. a node file containing Id, Label of characters
+2. an edge file containing Source,Target,Type,id,weight of pairs of characters
+that appear in the same chapter. Weight represents how many times they appear together.
+
+
+plan what visualizations you will use: 
+
+1. A network graph in the Network section:
+- each node is a character
+- node size larger when there is more connections
+- node color indicating degree of connections with a warm color palette, cooler color (purple)
+with lower connection, and warmer color (yellow) when there are more connections.
+- edge thickness gets thicker when the pair of characters appear together more often.
+- Labels of the character are only displayed for characters with more connections for clearer visuals.
+- Hovering over each node to see the name of the character and the number of connections.
+- Click a node to see all the edges that is connected to that node.
+
+2. Bar charts in the side bar:
+- Bar charts are laid horizontally on top of each other.
+- Displaying 10 bar charts with the top 10 characters by the number of connections, from more to less.
+- Updating the bar charts when the weight filter from the head bar is applied.
+- Clicking on a bar to focus on that node and its edges in the network.
+
+
+how they will be laid out: 
+
+- Head bar: on the top of the page title, short desription, and necessary control(s)
+- Foot bar: on the bottom of the page, with some instructional texts and updates
+when selecting a node. 
+- Network: on the middle left of the page, the main area of the website, containing all the 
+nodes and edges of the characters in Game of Thrones.
+- Side bar: on the middle right of the page, containing bar charts of the nodes and edges values from
+the network. 
+
+
+how a user would interact with your system: 
+
+1. Click a node or bar of a character to highlight it:
+- the selected node's edges turn brown
+- all other nodes and edges fade out
+- the foot bar shows the character name and its connection counts
+- clicking the same node again or clicking the background to deselect.
+
+2. Zoom and pan the network:
+- scroll to zoom in or out
+- click and drag the background of the network to pan
+
+3. Drag individual nodes:
+- reposition the node by dragging it
+
+4. Weight filter slider in the header:
+- filters out edges below the selected minimum connections
+- nodes with no remaining edges after the filtering will be hidden
+- bar charts update to reflect the filtered network graph
+
+5. Reset button next to the filter slider:
+- reset the slider to 1 and clears any selection

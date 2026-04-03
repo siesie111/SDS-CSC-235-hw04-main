@@ -1,0 +1,115 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: #ffffff;
+    color: #f9bb8f;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#app {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100vh;
+}
+
+/* Header */
+header {
+    background: #682400;
+    border-bottom: 1px solid #f9bb8f;
+    padding: 12px 20px;
+}
+
+h1 { font-size: 20px; margin-bottom: 2px; }
+
+h5 { color: #f9e3d4}
+
+.description { font-size: 12px; color: #f9e3d4; }
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    color: #f9e3d4;
+    button {background: #f9e3d4;
+            border:#f9e3d4;
+            color: #682400;}
+}
+
+/* Main layout */
+main {
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    overflow: hidden;
+}
+
+#network-container {
+    position: relative;
+    overflow: hidden;
+    background: #f9bb8f;
+    border-right: 1px solid #f9bb8f;
+}
+
+#network { width: 100%; height: 100%; }
+
+/* Nodes & edges */
+.node circle {
+    stroke: #682400;
+    stroke-width: 1.5px;
+    cursor: pointer;
+}
+
+.node text {
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+    pointer-events: none;
+}
+
+.link { stroke: #682400; stroke-opacity: 0.5; }
+.link.faded  { stroke-opacity: 0.05; }
+.link.active { stroke: #682400; stroke-opacity: 1; }
+
+.node.faded circle { opacity: 0.15; }
+.node.faded text   { opacity: 0.1; }
+.node.active circle { stroke: #682400; stroke-width: 2.5px; }
+
+/* Tooltip */
+#tooltip {
+    position: absolute;
+    background: #682400;
+    border: 1px solid #f9bb8f;
+    padding: 6px 10px;
+    font-size: 13px;
+    pointer-events: none;
+    opacity: 0;
+}
+
+#tooltip.visible { opacity: 1; }
+
+/* Sidebar */
+#sidebar {
+    padding: 16px 12px;
+    background: #682400;
+    overflow-y: auto;
+}
+
+#sidebar h2 { font-size: 14px; margin-bottom: 4px; }
+
+.sidebar-subtitle { font-size: 12px; color: #f9e3d4; margin-bottom: 12px; }
+
+.bar       { fill: #f9bb8f; cursor: pointer; }
+.bar:hover { fill: #f9bb8f; }
+.bar-label { font-size: 11px; font-family: Arial, sans-serif; fill: #f9e3d4; }
+.bar-value { font-size: 10px; font-family: Arial, sans-serif; fill: #f9e3d4; }
+
+/* Info panel */
+#info-panel {
+    background: #682400;
+    border-top: 1px solid #f9bb8f;
+    padding: 6px 20px;
+    font-size: 13px;
+    color: #f9e3d4;
+}
