@@ -1,12 +1,13 @@
-1. Write down two specific analysis tasks you could ask s
-omeone to do with your system. 
+1. Write down two specific analysis tasks you could ask someone to do with your system. 
 
-- task 1: using the network, identify which character has the most connection overall.
-Then click that character and list three other characters they are conected to.
-
-- task 2: use the weight filter slider to increase the minimum connections to 64. 
-How many characters remain visible? Can you identify any small clusters or
-pairs of characters that are only connected to each other and not to the main group?
+- task 1: Who are the most central characters in the Game of Thrones network, and 
+  do the characters with the highest number of direct connections also tend to share 
+  strong co-occurrence ties with each other?
+ 
+- task 2: When only co-occurrences with a weight of 50 or more are considered, 
+  which characters remain well-connected and which become isolated? Are there any 
+  characters who appear highly connected in the full network but drop out entirely 
+  at high weight thresholds, suggesting their relationships are broad but shallow?
 
 
 2. Ask a classmate or friend to perform the tasks, one by one. 

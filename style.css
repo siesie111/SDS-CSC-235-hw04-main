@@ -100,10 +100,36 @@ main {
 
 .sidebar-subtitle { font-size: 12px; color: #f9e3d4; margin-bottom: 12px; }
 
-.bar       { fill: #f9bb8f; cursor: pointer; }
+.bar { fill: #f9bb8f; cursor: pointer; }
 .bar:hover { fill: #f9bb8f; }
 .bar-label { font-size: 11px; font-family: Arial, sans-serif; fill: #f9e3d4; }
 .bar-value { font-size: 10px; font-family: Arial, sans-serif; fill: #f9e3d4; }
+
+/* Bar chart title and axis label */
+.chart-title {
+  font-size: 11px;
+  font-family: Arial, sans-serif;
+  fill: #f9bb8f;
+  font-weight: bold;
+}
+ 
+.axis-label {
+  font-size: 10px;
+  font-family: Arial, sans-serif;
+  fill: #f9e3d4;
+}
+ 
+.axis-tick {
+  font-size: 9px;
+  font-family: Arial, sans-serif;
+  fill: #f9e3d4;
+}
+
+/* Color legend */
+#color-legend {
+  margin-top: 12px;
+  display: block;
+}
 
 /* Info panel */
 #info-panel {

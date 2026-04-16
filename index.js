@@ -42,9 +42,11 @@ function buildBarChart(nodes, edges) {
 
     const W = document.getElementById("sidebar").clientWidth - 32;
     const rowH = 32;
-    const H = top10.length * rowH + 10;
+    const axisH = 30;
+    const titleH = 22;
+    const H = top10.length * rowH + axisH + titleH + 10;
     const labelW = 110;
-    const barMaxW = W - labelW - 30;
+    const barMaxW = W - labelW - 40;
 
     const svg = d3.select("#barchart")
         .attr("width", W)
@@ -52,16 +54,28 @@ function buildBarChart(nodes, edges) {
 
     svg.selectAll("*").remove();
 
+    const maxDeg = d3.max(top10, d => d.degree) || 1;
+
     const xScale = d3.scaleLinear()
-        .domain([0, d3.max(top10, d => d.degree)])
+        .domain([0, maxDeg])
         .range([0, barMaxW]);
 
-    const rows = svg.selectAll("g")
+    // Chart title 
+    svg.append("text")
+        .attr("class", "chart-title")
+        .attr("x", W/2)
+        .attr("y", 15)
+        .attr("text-anchor", "middle")
+        .text("Top 10 Characters by Conections")
+
+    const barsG = svg.append("g").attr("transform", 'translate(0, ${titleH})');
+
+    const rows = barsG.selectAll("g")
         .data(top10)
         .join("g")
         .attr("transform", (_, i) => `translate(0,${i * rowH + 4})`);
-
-    // Name label
+    
+        // Name label
     rows.append("text")
         .attr("class", "bar-label")
         .attr("x", labelW - 6)
@@ -89,6 +103,40 @@ function buildBarChart(nodes, edges) {
         .attr("x", d => labelW + xScale(d.degree) + 4)
         .attr("y", 16)
         .text(d => d.degree);
+
+    // x-axis line
+    const axisY = top10.length * rowH + 2;
+ 
+    barsG.append("line")
+        .attr("x1", labelW).attr("x2", labelW + barMaxW)
+        .attr("y1", axisY).attr("y2", axisY)
+        .attr("stroke", "#f9e3d4")
+        .attr("stroke-width", 1);
+ 
+    // x-axis ticks 
+    const tickVals = [0, Math.round(maxDeg / 2), maxDeg];
+    tickVals.forEach(v => {
+    const tx = labelW + xScale(v);
+    barsG.append("line")
+        .attr("x1", tx).attr("x2", tx)
+        .attr("y1", axisY).attr("y2", axisY + 4)
+        .attr("stroke", "#f9e3d4")
+        .attr("stroke-width", 1);
+    barsG.append("text")
+        .attr("class", "axis-tick")
+        .attr("x", tx)
+        .attr("y", axisY + 14)
+        .attr("text-anchor", "middle")
+        .text(v);
+    });
+
+    // x-axis title
+    barsG.append("text")
+    .attr("class", "axis-label")
+    .attr("x", labelW + barMaxW / 2)
+    .attr("y", axisY + 30)
+    .attr("text-anchor", "middle")
+    .text("Number of Connections");
 }
 
 // Node Selection 
@@ -125,6 +173,52 @@ function clearSelection() {
     d3.selectAll(".node").classed("faded", false).classed("active", false);
     d3.selectAll(".link").classed("faded", false).classed("active", false);
     d3.select("#info-text").text("Click a character to explore their connections");
+}
+
+// Color Legend
+function buildLegend() {
+    const legendSel = d3.select("#color-legend");
+    legendSel.selectAll("*").remove();
+ 
+    const W = document.getElementById("sidebar").clientWidth - 32;
+    const H = 44;
+    const barW = W - 10;
+    const barH = 12;
+    
+    const sovg = legendSel
+        .attr("width", W)
+        .attr("height", H);
+    
+    // Title
+    svg.append("text")
+        .attr("class", "chart-title")
+        .attr("x", 0).attr("y", 12)
+        .attr("text-anchor", "start")
+        .text("Node Color: Degree of Connections");
+    
+    // Gradient bar
+    const defs = svg.append("defs");
+    const grad = defs.append("linearGradient").attr("id", "deg-gradient");
+    const steps = 10;
+    for (let i = 0; i <= steps; i++) {
+        grad.append("stop")
+        .attr("offset", `${(i / steps) * 100}%`)
+        .attr("stop-color", d3.interpolateWarm(i / steps));
+    }
+ 
+    svg.append("rect")
+        .attr("x", 0).attr("y", 18)
+        .attr("width", barW).attr("height", barH)
+        .attr("rx", 3)
+        .attr("fill", "url(#deg-gradient)");
+    
+    svg.append("text")
+        .attr("class", "bar-label").attr("x", 0).attr("y", 44)
+        .attr("text-anchor", "start").text("Fewer connections");
+    
+    svg.append("text")
+        .attr("class", "bar-label").attr("x", barW).attr("y", 44)
+        .attr("text-anchor", "end").text("More connections");
 }
 
 // Network 
@@ -229,6 +323,7 @@ function buildNetwork(nodes, edges) {
     });
 
     buildBarChart(simNodes, simEdges);
+    buildLegend();
 }
 
 // Weight Filter 
@@ -237,7 +332,7 @@ document.getElementById("weight-filter").addEventListener("input", function () {
     document.getElementById("weight-value").textContent = minW;
 
     const visibleEdges = new Set();
-    const activeIds    = new Set();
+    const activeIds = new Set();
 
     simEdges.forEach(e => {
         if (+e.weight >= minW) {
