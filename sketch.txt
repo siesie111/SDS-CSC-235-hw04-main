@@ -19,22 +19,35 @@ with lower connection, and warmer color (yellow) when there are more connections
 - Hovering over each node to see the name of the character and the number of connections.
 - Click a node to see all the edges that is connected to that node.
 
-2. Bar charts in the side bar:
-- Bar charts are laid horizontally on top of each other.
-- Displaying 10 bar charts with the top 10 characters by the number of connections, from more to less.
-- Updating the bar charts when the weight filter from the head bar is applied.
+2. Bar chart in the side bar:
+- Bars are horizontal, one per character, spanning the full sidebar width.
+- Each character's name is displayed as a label above its bar.
+- Displaying the top 10 characters by the number of connections, from most to least.
+- Subtle vertical gridlines at 0%, 25%, 50%, 75%, and 100% of the max value.
+- x-axis with tick marks and the title "Number of Connections" below the chart.
+- Updating the bar chart when the weight filter from the header is applied.
 - Clicking on a bar to focus on that node and its edges in the network.
+
+3. Color legend in the side bar (below the bar chart):
+- 5 discrete colored swatches, each labeled with the actual connection range it represents.
+- Colors match the exact same d3.interpolateWarm palette used on the network nodes.
+- Clicking a swatch highlights all network nodes whose degree falls within that range
+  and fades all other nodes and edges.
+- Clicking the same swatch again deselects and restores the full network.
+- The footer bar updates to show how many characters are in the highlighted range.
 
 
 how they will be laid out: 
 
-- Head bar: on the top of the page title, short desription, and necessary control(s)
-- Foot bar: on the bottom of the page, with some instructional texts and updates
-when selecting a node. 
-- Network: on the middle left of the page, the main area of the website, containing all the 
-nodes and edges of the characters in Game of Thrones.
-- Side bar: on the middle right of the page, containing bar charts of the nodes and edges values from
-the network. 
+- Head bar: on the top of the page — title, short description, and controls
+  (weight filter slider + Reset button).
+- Foot bar: on the bottom of the page, with instructional text that updates
+  when a node, bar, or legend swatch is selected.
+- Network: on the middle left of the page, the main area of the website, containing all the
+  nodes and edges of the characters in Game of Thrones.
+- Side bar: on the middle right of the page, containing:
+    (a) bar chart of top 10 characters by connections
+    (b) color legend with clickable connection-range swatches
 
 
 how a user would interact with your system: 
@@ -42,20 +55,26 @@ how a user would interact with your system:
 1. Click a node or bar of a character to highlight it:
 - the selected node's edges turn brown
 - all other nodes and edges fade out
-- the foot bar shows the character name and its connection counts
-- clicking the same node again or clicking the background to deselect.
+- the foot bar shows the character name and its connection count
+- clicking the same node/bar again or clicking the background to deselect
 
-2. Zoom and pan the network:
+2. Click a legend swatch to highlight nodes in that connection range:
+- all nodes whose degree falls within the swatch's range stay visible
+- all other nodes and edges fade out
+- the foot bar shows how many characters are in the highlighted range
+- clicking the same swatch again or clicking the background to deselect
+
+3. Zoom and pan the network:
 - scroll to zoom in or out
 - click and drag the background of the network to pan
 
-3. Drag individual nodes:
+4. Drag individual nodes:
 - reposition the node by dragging it
 
-4. Weight filter slider in the header:
-- filters out edges below the selected minimum connections
-- nodes with no remaining edges after the filtering will be hidden
-- bar charts update to reflect the filtered network graph
+5. Weight filter slider in the header:
+- filters out edges below the selected minimum co-appearance count
+- nodes with no remaining edges after filtering will be hidden
+- bar chart updates to reflect the filtered network
 
-5. Reset button next to the filter slider:
-- reset the slider to 1 and clears any selection
+6. Reset button next to the filter slider:
+- resets the slider to 1 and clears any selection

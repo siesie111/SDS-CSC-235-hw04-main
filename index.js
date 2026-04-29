@@ -2,6 +2,9 @@
 let simNodes = [];
 let simEdges = [];
 let selectedNode = null;
+let nodeDegMap = {};   // degree of each node, set in buildNetwork
+let globalMaxDeg = 0;  // max degree across all nodes, set in buildNetwork
+let selectedBucket = null; // currently highlighted legend bucket
 
 // Tooltip 
 const tooltip = d3.select("#tooltip");
@@ -25,7 +28,7 @@ function hideTooltip() {
 
 // Bar Chart 
 function buildBarChart(nodes, edges) {
-    // Compute connections for each node
+    // Compute degree for each node
     const degMap = {};
     nodes.forEach(n => degMap[n.Id] = 0);
     edges.forEach(e => {
@@ -40,13 +43,17 @@ function buildBarChart(nodes, edges) {
         .sort((a, b) => b.degree - a.degree)
         .slice(0, 10);
 
-    const W = document.getElementById("sidebar").clientWidth - 32;
-    const rowH = 32;
-    const axisH = 30;
-    const titleH = 22;
-    const H = top10.length * rowH + axisH + titleH + 10;
-    const labelW = 110;
-    const barMaxW = W - labelW - 40;
+    // Layout: full sidebar width, label sits above each bar
+    const sidebarW = document.getElementById("sidebar").clientWidth;
+    const pad = { top: 4, right: 30, bottom: 44, left: 8 };
+    const W = sidebarW - 16;
+    const plotW = W - pad.left - pad.right;
+    const barH = 16;      // bar rectangle height
+    const labelH = 13;    // height reserved for name label above bar
+    const gap = 6;        // gap between rows
+    const rowH = labelH + barH + gap;
+    const chartH = top10.length * rowH;
+    const H = pad.top + chartH + pad.bottom;
 
     const svg = d3.select("#barchart")
         .attr("width", W)
@@ -55,88 +62,86 @@ function buildBarChart(nodes, edges) {
     svg.selectAll("*").remove();
 
     const maxDeg = d3.max(top10, d => d.degree) || 1;
+    const xScale = d3.scaleLinear().domain([0, maxDeg]).range([0, plotW]);
 
-    const xScale = d3.scaleLinear()
-        .domain([0, maxDeg])
-        .range([0, barMaxW]);
+    const g = svg.append("g").attr("transform", `translate(${pad.left},${pad.top})`);
 
-    // Chart title 
-    svg.append("text")
-        .attr("class", "chart-title")
-        .attr("x", W/2)
-        .attr("y", 15)
-        .attr("text-anchor", "middle")
-        .text("Top 10 Characters by Conections")
+    // Subtle vertical gridlines
+    const tickVals = [0, Math.round(maxDeg * 0.25), Math.round(maxDeg * 0.5), Math.round(maxDeg * 0.75), maxDeg];
+    tickVals.forEach(v => {
+        g.append("line")
+            .attr("x1", xScale(v)).attr("x2", xScale(v))
+            .attr("y1", 0).attr("y2", chartH)
+            .attr("stroke", "#f9e3d4")
+            .attr("stroke-opacity", 0.2)
+            .attr("stroke-dasharray", "3,3");
+    });
 
-    const barsG = svg.append("g").attr("transform", 'translate(0, ${titleH})');
-
-    const rows = barsG.selectAll("g")
+    // Bar rows
+    const rows = g.selectAll("g.bar-row")
         .data(top10)
         .join("g")
-        .attr("transform", (_, i) => `translate(0,${i * rowH + 4})`);
-    
-        // Name label
-    rows.append("text")
-        .attr("class", "bar-label")
-        .attr("x", labelW - 6)
-        .attr("y", 16)
-        .attr("text-anchor", "end")
-        .text(d => d.Label.length > 14 ? d.Label.slice(0, 13) + "…" : d.Label);
-
-    // Clicking the charcter bar to focus in the network
-    rows.append("rect")
-        .attr("class", "bar")
-        .attr("x", labelW)
-        .attr("y", 4)
-        .attr("width", d => xScale(d.degree))
-        .attr("height", 18)
-        .attr("rx", 2)
+        .attr("class", "bar-row")
+        .attr("transform", (_, i) => `translate(0,${i * rowH})`)
+        .style("cursor", "pointer")
         .on("click", (_, d) => {
-            // Find matching sim node (bar data is a copy, need the live node)
             const live = simNodes.find(n => n.Id === d.Id);
             if (live) selectNode(live);
         });
 
-    // Degree value
+    // Character name label above the bar
+    rows.append("text")
+        .attr("class", "bar-label")
+        .attr("x", 0)
+        .attr("y", labelH - 2)
+        .attr("text-anchor", "start")
+        .text(d => d.Label.length > 20 ? d.Label.slice(0, 19) + "…" : d.Label);
+
+    // Bar rectangle 
+    rows.append("rect")
+        .attr("class", "bar")
+        .attr("x", 0)
+        .attr("y", labelH)
+        .attr("width", d => xScale(d.degree))
+        .attr("height", barH)
+        .attr("rx", 2);
+
+    // Value label just right of bar end
     rows.append("text")
         .attr("class", "bar-value")
-        .attr("x", d => labelW + xScale(d.degree) + 4)
-        .attr("y", 16)
+        .attr("x", d => xScale(d.degree) + 3)
+        .attr("y", labelH + barH / 2 + 4)
         .text(d => d.degree);
 
-    // x-axis line
-    const axisY = top10.length * rowH + 2;
- 
-    barsG.append("line")
-        .attr("x1", labelW).attr("x2", labelW + barMaxW)
-        .attr("y1", axisY).attr("y2", axisY)
+    // x-axis baseline
+    g.append("line")
+        .attr("x1", 0).attr("x2", plotW)
+        .attr("y1", chartH).attr("y2", chartH)
         .attr("stroke", "#f9e3d4")
-        .attr("stroke-width", 1);
- 
-    // x-axis ticks 
-    const tickVals = [0, Math.round(maxDeg / 2), maxDeg];
+        .attr("stroke-width", 1.5);
+
+    // x-axis ticks + tick labels
     tickVals.forEach(v => {
-    const tx = labelW + xScale(v);
-    barsG.append("line")
-        .attr("x1", tx).attr("x2", tx)
-        .attr("y1", axisY).attr("y2", axisY + 4)
-        .attr("stroke", "#f9e3d4")
-        .attr("stroke-width", 1);
-    barsG.append("text")
-        .attr("class", "axis-tick")
-        .attr("x", tx)
-        .attr("y", axisY + 14)
-        .attr("text-anchor", "middle")
-        .text(v);
+        const tx = xScale(v);
+        g.append("line")
+            .attr("x1", tx).attr("x2", tx)
+            .attr("y1", chartH).attr("y2", chartH + 5)
+            .attr("stroke", "#f9e3d4");
+        g.append("text")
+            .attr("class", "axis-tick")
+            .attr("x", tx)
+            .attr("y", chartH + 16)
+            .attr("text-anchor", "middle")
+            .text(v);
     });
 
     // x-axis title
-    barsG.append("text")
-    .attr("class", "axis-label")
-    .attr("x", labelW + barMaxW / 2)
-    .attr("y", axisY + 30)
-    .attr("text-anchor", "middle")
-    .text("Number of Connections");
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("x", plotW / 2)
+        .attr("y", chartH + 34)
+        .attr("text-anchor", "middle")
+        .text("Number of Connections");
 }
 
 // Node Selection 
@@ -170,55 +175,126 @@ function selectNode(d) {
 
 function clearSelection() {
     selectedNode = null;
+    selectedBucket = null;
     d3.selectAll(".node").classed("faded", false).classed("active", false);
     d3.selectAll(".link").classed("faded", false).classed("active", false);
-    d3.select("#info-text").text("Click a character to explore their connections");
+    // Reset any swatch highlights
+    d3.selectAll(".swatch-rect").attr("stroke", "none").attr("stroke-width", 0);
+    d3.select("#info-text").text("Click a character or bar to explore their connections");
 }
 
-// Color Legend
-function buildLegend() {
+// Color Legend, click to highlight
+function buildLegend(maxDeg) {
     const legendSel = d3.select("#color-legend");
     legendSel.selectAll("*").remove();
- 
-    const W = document.getElementById("sidebar").clientWidth - 32;
-    const H = 44;
-    const barW = W - 10;
-    const barH = 12;
-    
-    const sovg = legendSel
+
+    const W = document.getElementById("sidebar").clientWidth - 16;
+
+    const numBuckets = 10;
+    const perRow = 5;
+    const buckets = Array.from({ length: numBuckets }, (_, i) => {
+        const lo = Math.round((i / numBuckets) * maxDeg);
+        const hi = i === numBuckets - 1
+            ? maxDeg
+            : Math.round(((i + 1) / numBuckets) * maxDeg) - 1;
+        const t = (i + 0.5) / numBuckets;
+        const col = i % perRow;
+        const row = Math.floor(i / perRow);
+        return { lo, hi, color: d3.interpolateWarm(t), index: i, col, row };
+    });
+
+    const swatchH = 18;
+    const labelH = 28;   // two lines of label below each swatch (lo + hi)
+    const rowH = swatchH + labelH + 4;
+    const swatchW = Math.floor((W - (perRow - 1) * 2) / perRow);
+    const titleH = 28;   // two lines of title
+    const H = titleH + 2 * rowH + 6;
+
+    const svg = legendSel
         .attr("width", W)
         .attr("height", H);
-    
-    // Title
-    svg.append("text")
+
+    // Two-line title using tspan
+    const titleEl = svg.append("text")
         .attr("class", "chart-title")
         .attr("x", 0).attr("y", 12)
-        .attr("text-anchor", "start")
-        .text("Node Color: Degree of Connections");
-    
-    // Gradient bar
-    const defs = svg.append("defs");
-    const grad = defs.append("linearGradient").attr("id", "deg-gradient");
-    const steps = 10;
-    for (let i = 0; i <= steps; i++) {
-        grad.append("stop")
-        .attr("offset", `${(i / steps) * 100}%`)
-        .attr("stop-color", d3.interpolateWarm(i / steps));
+        .attr("text-anchor", "start");
+    titleEl.append("tspan").text("Node Color: Connections");
+    titleEl.append("tspan")
+        .attr("x", 0).attr("dy", "1.2em")
+        .text("(click a swatch to highlight)");
+
+    const g = svg.append("g").attr("transform", `translate(0,${titleH})`);
+
+    function applyBucketSelection(bucket) {
+        if (selectedBucket !== null && selectedBucket === bucket.index) {
+            selectedBucket = null;
+            d3.selectAll(".node").classed("faded", false).classed("active", false);
+            d3.selectAll(".link").classed("faded", false);
+            d3.select("#info-text").text("Click a character or bar to explore their connections");
+            g.selectAll(".swatch-rect").attr("stroke", "none").attr("stroke-width", 0);
+            return;
+        }
+        selectedBucket = bucket.index;
+        selectedNode = null;
+
+        d3.selectAll(".node")
+            .classed("faded", nd => {
+                const deg = nodeDegMap[nd.Id] || 0;
+                return deg < bucket.lo || deg > bucket.hi;
+            })
+            .classed("active", false);
+
+        d3.selectAll(".link")
+            .classed("faded", e => {
+                const sd = nodeDegMap[e.source.Id] || 0;
+                const td = nodeDegMap[e.target.Id] || 0;
+                return (sd < bucket.lo || sd > bucket.hi) && (td < bucket.lo || td > bucket.hi);
+            });
+
+        const matchCount = simNodes.filter(n => {
+            const deg = nodeDegMap[n.Id] || 0;
+            return deg >= bucket.lo && deg <= bucket.hi;
+        }).length;
+
+        d3.select("#info-text")
+            .text(`Highlighting ${matchCount} characters with ${bucket.lo}\u2013${bucket.hi} connections`);
+
+        g.selectAll(".swatch-rect")
+            .attr("stroke", d => d.index === bucket.index ? "#fff" : "none")
+            .attr("stroke-width", d => d.index === bucket.index ? 2 : 0);
     }
- 
-    svg.append("rect")
-        .attr("x", 0).attr("y", 18)
-        .attr("width", barW).attr("height", barH)
-        .attr("rx", 3)
-        .attr("fill", "url(#deg-gradient)");
-    
-    svg.append("text")
-        .attr("class", "bar-label").attr("x", 0).attr("y", 44)
-        .attr("text-anchor", "start").text("Fewer connections");
-    
-    svg.append("text")
-        .attr("class", "bar-label").attr("x", barW).attr("y", 44)
-        .attr("text-anchor", "end").text("More connections");
+
+    buckets.forEach(b => {
+        const x = b.col * (swatchW + 2);
+        const y = b.row * rowH;
+
+        const sg = g.append("g")
+            .attr("class", "swatch-group")
+            .style("cursor", "pointer")
+            .on("click", () => applyBucketSelection(b));
+
+        sg.append("rect")
+            .attr("class", "swatch-rect")
+            .datum(b)
+            .attr("x", x).attr("y", y)
+            .attr("width", swatchW).attr("height", swatchH)
+            .attr("rx", 2)
+            .attr("fill", b.color)
+            .attr("stroke", "none");
+
+        // Two-line label: lo on first line, hi on second line
+        const labelEl = sg.append("text")
+            .attr("class", "axis-tick")
+            .attr("x", x + swatchW / 2)
+            .attr("y", y + swatchH + 11)
+            .attr("text-anchor", "middle");
+        labelEl.append("tspan").text(b.lo);
+        labelEl.append("tspan")
+            .attr("x", x + swatchW / 2)
+            .attr("dy", "1.2em")
+            .text(b.hi);
+    });
 }
 
 // Network 
@@ -248,6 +324,8 @@ function buildNetwork(nodes, edges) {
         if (degMap[e.Target] !== undefined) degMap[e.Target]++;
     });
     const maxDeg = d3.max(Object.values(degMap));
+    nodeDegMap = degMap;
+    globalMaxDeg = maxDeg;
 
     const rScale = d3.scaleSqrt().domain([0, maxDeg]).range([3, 18]);
     const wScale = d3.scaleLinear()
@@ -323,7 +401,7 @@ function buildNetwork(nodes, edges) {
     });
 
     buildBarChart(simNodes, simEdges);
-    buildLegend();
+    buildLegend(maxDeg);
 }
 
 // Weight Filter 
