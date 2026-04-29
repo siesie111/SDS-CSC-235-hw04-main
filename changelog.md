@@ -15,7 +15,7 @@ In style.css,
 1. I added .chart-title and .axis-label styles for the new text elements
 2. I added a hover color change on bars (.bar:hover) so they look clearly clickable
 
-In text.txt, I rewrote both task questions as genuine analysis questions (what patterns exist? which characters are central vs. peripheral?) rather than procedural instructions ("click the bar chart")
+In text.txt, I rewrote both task questions as genuine analysis questions rather than procedural instructions. 
 
 
 ## 2. Reflect on your experience prioritizing, working on, and completing this assignment. Moving forward, what changes will you make in these areas to work towards better first submissions of assignments? 
