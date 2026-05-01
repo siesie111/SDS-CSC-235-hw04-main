@@ -10,7 +10,7 @@
     <div id="app">
         <header>
             <h1>Game of Thrones — Character Network</h1>
-            <h5>Node size = number of connections. Edge thickness = co-appearance frequency. Click a node to highlight its connections.</h5>
+            <h5>Explore character relationships in Game of Thrones: who is most central, and how tightly are characters connected? Node size = connections. Edge thickness = co-appearance frequency. Click a node or bar to highlight connections.</h5>
             <div class="controls">
                 <label for="weight-filter">Minimum connections filter (1-100) :</label>
                 <input type="range" id="weight-filter" min="1" max="100" value="1">
@@ -23,12 +23,14 @@
             <div id="network-container">
                 <svg id="network"></svg>
                 <div id="tooltip"></div>
+                <div id="color-legend-container">
+                    <svg id="color-legend"></svg>
+                </div>
             </div>
             <aside id="sidebar">
                 <h2>Most Connected Characters</h2>
                 <p class="sidebar-subtitle">Top 10 characters by current connections with filter</p>
                 <svg id="barchart"></svg>
-                <svg id="color-legend"></svg>
             </aside>
         </main>
 

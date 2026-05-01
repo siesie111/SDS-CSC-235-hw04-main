@@ -45,7 +45,7 @@ function buildBarChart(nodes, edges) {
 
     // Layout: full sidebar width, label sits above each bar
     const sidebarW = document.getElementById("sidebar").clientWidth;
-    const pad = { top: 4, right: 30, bottom: 44, left: 8 };
+    const pad = { top: 4, right: 30, bottom: 44, left: 16 };
     const W = sidebarW - 16;
     const plotW = W - pad.left - pad.right;
     const barH = 16;      // bar rectangle height
@@ -97,7 +97,7 @@ function buildBarChart(nodes, edges) {
         .attr("text-anchor", "start")
         .text(d => d.Label.length > 20 ? d.Label.slice(0, 19) + "…" : d.Label);
 
-    // Bar rectangle 
+    // Bar rectangle — starts at left edge, full plot width available
     rows.append("rect")
         .attr("class", "bar")
         .attr("x", 0)
@@ -112,6 +112,13 @@ function buildBarChart(nodes, edges) {
         .attr("x", d => xScale(d.degree) + 3)
         .attr("y", labelH + barH / 2 + 4)
         .text(d => d.degree);
+
+    // y-axis title
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("transform", `translate(-4, ${chartH / 2}) rotate(-90)`)
+        .attr("text-anchor", "middle")
+        .text("Character");
 
     // x-axis baseline
     g.append("line")
@@ -183,46 +190,39 @@ function clearSelection() {
     d3.select("#info-text").text("Click a character or bar to explore their connections");
 }
 
-// Color Legend, click to highlight
+// Color Legend — 10 swatches in one horizontal row with title above
 function buildLegend(maxDeg) {
     const legendSel = d3.select("#color-legend");
     legendSel.selectAll("*").remove();
 
-    const W = document.getElementById("sidebar").clientWidth - 16;
-
     const numBuckets = 10;
-    const perRow = 5;
+    const swatchW = 36;
+    const swatchH = 16;
+    const gap = 3;
+    const labelH = 14;
+    const titleH = 16;
+    const W = numBuckets * swatchW + (numBuckets - 1) * gap;
+    const H = titleH + swatchH + labelH + 4;
+
     const buckets = Array.from({ length: numBuckets }, (_, i) => {
         const lo = Math.round((i / numBuckets) * maxDeg);
         const hi = i === numBuckets - 1
             ? maxDeg
             : Math.round(((i + 1) / numBuckets) * maxDeg) - 1;
         const t = (i + 0.5) / numBuckets;
-        const col = i % perRow;
-        const row = Math.floor(i / perRow);
-        return { lo, hi, color: d3.interpolateWarm(t), index: i, col, row };
+        return { lo, hi, color: d3.interpolateWarm(t), index: i };
     });
-
-    const swatchH = 18;
-    const labelH = 28;   // two lines of label below each swatch (lo + hi)
-    const rowH = swatchH + labelH + 4;
-    const swatchW = Math.floor((W - (perRow - 1) * 2) / perRow);
-    const titleH = 28;   // two lines of title
-    const H = titleH + 2 * rowH + 6;
 
     const svg = legendSel
         .attr("width", W)
         .attr("height", H);
 
-    // Two-line title using tspan
-    const titleEl = svg.append("text")
+    // Single-line title
+    svg.append("text")
         .attr("class", "chart-title")
-        .attr("x", 0).attr("y", 12)
-        .attr("text-anchor", "start");
-    titleEl.append("tspan").text("Node Color: Connections");
-    titleEl.append("tspan")
-        .attr("x", 0).attr("dy", "1.2em")
-        .text("(click a swatch to highlight)");
+        .attr("x", W / 2).attr("y", 12)
+        .attr("text-anchor", "middle")
+        .text("Node Color: Connections (click to highlight)");
 
     const g = svg.append("g").attr("transform", `translate(0,${titleH})`);
 
@@ -266,8 +266,8 @@ function buildLegend(maxDeg) {
     }
 
     buckets.forEach(b => {
-        const x = b.col * (swatchW + 2);
-        const y = b.row * rowH;
+        const x = b.index * (swatchW + gap);
+        const y = 0;
 
         const sg = g.append("g")
             .attr("class", "swatch-group")
@@ -283,17 +283,13 @@ function buildLegend(maxDeg) {
             .attr("fill", b.color)
             .attr("stroke", "none");
 
-        // Two-line label: lo on first line, hi on second line
-        const labelEl = sg.append("text")
+        // Single-line label "lo–hi"
+        sg.append("text")
             .attr("class", "axis-tick")
             .attr("x", x + swatchW / 2)
-            .attr("y", y + swatchH + 11)
-            .attr("text-anchor", "middle");
-        labelEl.append("tspan").text(b.lo);
-        labelEl.append("tspan")
-            .attr("x", x + swatchW / 2)
-            .attr("dy", "1.2em")
-            .text(b.hi);
+            .attr("y", y + swatchH + 12)
+            .attr("text-anchor", "middle")
+            .text(`${b.lo}\u2013${b.hi}`);
     });
 }
 

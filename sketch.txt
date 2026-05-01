@@ -4,77 +4,76 @@ in the book / tv show Game of Thrones.
 I am using the asioaf dataset. The data set contains two csv files:
 1. a node file containing Id, Label of characters
 2. an edge file containing Source,Target,Type,id,weight of pairs of characters
-that appear in the same chapter. Weight represents how many times they appear together.
+   that appear in the same chapter. Weight represents how many times they appear together.
 
 
-plan what visualizations you will use: 
+plan what visualizations you will use:
 
 1. A network graph in the Network section:
 - each node is a character
-- node size larger when there is more connections
-- node color indicating degree of connections with a warm color palette, cooler color (purple)
-with lower connection, and warmer color (yellow) when there are more connections.
-- edge thickness gets thicker when the pair of characters appear together more often.
-- Labels of the character are only displayed for characters with more connections for clearer visuals.
-- Hovering over each node to see the name of the character and the number of connections.
-- Click a node to see all the edges that is connected to that node.
+- node size larger when there are more connections (scaled by square root of degree)
+- node color indicates degree of connections using d3.interpolateWarm: cooler (purple)
+  for fewer connections, warmer (yellow/green) for more connections
+- edge thickness gets thicker when the pair of characters appear together more often
+- labels are only displayed for high-degree characters (top 30% by degree) to reduce clutter
+- hovering over a node shows a tooltip with the character name and connection count
+- clicking a node highlights all edges connected to it and fades everything else
 
-2. Bar chart in the side bar:
-- Bars are horizontal, one per character, spanning the full sidebar width.
-- Each character's name is displayed as a label above its bar.
-- Displaying the top 10 characters by the number of connections, from most to least.
-- Subtle vertical gridlines at 0%, 25%, 50%, 75%, and 100% of the max value.
-- x-axis with tick marks and the title "Number of Connections" below the chart.
-- Updating the bar chart when the weight filter from the header is applied.
-- Clicking on a bar to focus on that node and its edges in the network.
+2. Horizontal bar chart in the sidebar:
+- one bar per character, spanning the full sidebar width
+- each character's name is displayed as a label directly above its bar
+- displays the top 10 characters by number of connections, sorted most to least
+- x-axis: tick marks at 0%, 25%, 50%, 75%, 100% of max degree, with title "Number of Connections"
+- y-axis: titled "Character"
+- subtle vertical gridlines at each tick position for easier reading
+- updates dynamically when the weight filter slider is applied
+- clicking a bar focuses that character in the network (highlights their edges)
 
-3. Color legend in the side bar (below the bar chart):
-- 5 discrete colored swatches, each labeled with the actual connection range it represents.
-- Colors match the exact same d3.interpolateWarm palette used on the network nodes.
-- Clicking a swatch highlights all network nodes whose degree falls within that range
-  and fades all other nodes and edges.
-- Clicking the same swatch again deselects and restores the full network.
-- The footer bar updates to show how many characters are in the highlighted range.
-
-
-how they will be laid out: 
-
-- Head bar: on the top of the page — title, short description, and controls
-  (weight filter slider + Reset button).
-- Foot bar: on the bottom of the page, with instructional text that updates
-  when a node, bar, or legend swatch is selected.
-- Network: on the middle left of the page, the main area of the website, containing all the
-  nodes and edges of the characters in Game of Thrones.
-- Side bar: on the middle right of the page, containing:
-    (a) bar chart of top 10 characters by connections
-    (b) color legend with clickable connection-range swatches
+3. Color legend — single horizontal row of 10 swatches overlaid on the network:
+- 10 discrete colored swatches in one horizontal row, positioned in the top-right
+  corner of the network as an overlay
+- each swatch is labeled with the exact connection range it represents (e.g. 0-12, 13-24)
+- colors match the exact d3.interpolateWarm palette used on the network nodes
+- clicking a swatch highlights all nodes whose degree falls within that range
+  and fades all other nodes and edges
+- clicking the same swatch again deselects and restores the full network
+- the footer bar updates to show how many characters are in the highlighted range
+- a white border appears on the currently selected swatch
 
 
-how a user would interact with your system: 
+how they will be laid out: sketch is in the pdf I upload
 
-1. Click a node or bar of a character to highlight it:
-- the selected node's edges turn brown
-- all other nodes and edges fade out
-- the foot bar shows the character name and its connection count
-- clicking the same node/bar again or clicking the background to deselect
+- Header: title, analytical description, weight filter slider, Reset button
+- Footer: instructional text that updates on node/bar/swatch selection
+- Network: left area, contains the force-directed graph and the legend overlay
+- Sidebar: right area, contains the bar chart
 
-2. Click a legend swatch to highlight nodes in that connection range:
-- all nodes whose degree falls within the swatch's range stay visible
-- all other nodes and edges fade out
-- the foot bar shows how many characters are in the highlighted range
-- clicking the same swatch again or clicking the background to deselect
+
+how a user would interact with your system:
+
+1. Click a node or bar to highlight a character:
+   - the selected node's connected edges become fully visible
+   - all other nodes and edges fade out
+   - the footer shows the character name and connection count
+   - clicking the same node/bar again or clicking the background deselects
+
+2. Click a legend swatch to highlight nodes by connection range:
+   - all nodes in that degree range stay visible; all others fade
+   - the footer shows how many characters are in the range
+   - clicking the same swatch again or the background deselects
 
 3. Zoom and pan the network:
-- scroll to zoom in or out
-- click and drag the background of the network to pan
+   - scroll to zoom in or out
+   - click and drag the background to pan
 
 4. Drag individual nodes:
-- reposition the node by dragging it
+   - reposition any node by clicking and dragging it
 
 5. Weight filter slider in the header:
-- filters out edges below the selected minimum co-appearance count
-- nodes with no remaining edges after filtering will be hidden
-- bar chart updates to reflect the filtered network
+   - filters out edges below the selected minimum co-appearance weight
+   - nodes with no remaining edges are hidden
+   - bar chart updates to reflect the filtered network
+   - footer shows the current character/edge counts and active threshold
 
-6. Reset button next to the filter slider:
-- resets the slider to 1 and clears any selection
+6. Reset button:
+   - resets the slider to 1 and clears any selection
